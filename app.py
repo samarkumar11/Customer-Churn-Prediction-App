@@ -8,13 +8,14 @@ Original file is located at
 """
 
 import pandas as pd
+import joblib
 
 # Load dataset
-df = pd.read_csv('/content/WA_Fn-UseC_-Telco-Customer-Churn.csv')
+df = pd.read_csv('WA_Fn-UseC_-Telco-Customer-Churn.csv')
 
 # Basic info
 print("Shape:", df.shape)
-display(df.head())
+print(df.head())
 
 # Data types and missing values
 df.info()
@@ -74,7 +75,7 @@ import seaborn as sns
 
 plt.figure(figsize=(10,6))
 sns.heatmap(X.select_dtypes('number').corr(), annot=True, cmap='coolwarm')
-plt.show()
+# plt.show()
 
 X = X.drop(columns=['MonthlyCharges'])
 
@@ -126,7 +127,7 @@ plt.plot(range(2,10), inertia, marker='o')
 plt.xlabel("Number of clusters")
 plt.ylabel("Inertia")
 plt.title("Elbow Method for Customer Segmentation")
-plt.show()
+# plt.show()
 
 kmeans = KMeans(n_clusters=4, random_state=42)
 df['segment'] = kmeans.fit_predict(X_scaled)
@@ -198,14 +199,14 @@ importance.head(10)
 
 importance.head(15).plot(kind='barh')
 plt.title("Top Features Driving Churn")
-plt.show()
+# plt.show()
 
 import shap
 
-explainer = shap.Explainer(xgb_model)
-shap_values = explainer(X_test)
+# explainer = shap.Explainer(xgb_model)
+# shap_values = explainer(X_test)
 
-shap.plots.beeswarm(shap_values)
+# shap.plots.beeswarm(shap_values)
 
 churn_probs = xgb_model.predict_proba(X_model)[:,1]
 df['churn_probability'] = churn_probs
@@ -224,56 +225,9 @@ df.loc[
 
 df['risk_group'].value_counts()
 
-import joblib
-
 joblib.dump(xgb_model, "churn_model.pkl")
 joblib.dump(scaler, "scaler.pkl")
-
-import joblib
-
-joblib.dump(xgb_model, "churn_model.pkl")
-joblib.dump(scaler, "scaler.pkl")
+joblib.dump(kmeans, "kmeans.pkl")
 joblib.dump(X_model.columns.tolist(), "feature_columns.pkl")
 
-!pip install streamlit
-
-import streamlit as st
-import pandas as pd
-import joblib
-
-# Install Streamlit if not already installed
-try:
-    import streamlit as st
-except ImportError:
-    !pip install streamlit -qq
-    import streamlit as st
-
-st.set_page_config(page_title="Customer Churn Prediction", layout="wide")
-
-model = joblib.load("churn_model.pkl")
-feature_cols = joblib.load("feature_columns.pkl")
-
-st.title("📊 Customer Churn Prediction System")
-st.write("Upload customer data and get churn risk predictions.")
-
-uploaded_file = st.file_uploader("Upload CSV file", type="csv")
-
-if uploaded_file:
-    df = pd.read_csv(uploaded_file)
-
-    df = df[feature_cols]  # ensure correct order
-
-    churn_probs = model.predict_proba(df)[:,1]
-    df['churn_probability'] = churn_probs
-
-    df['risk_group'] = "Low Risk"
-    df.loc[df['churn_probability'] > 0.6, 'risk_group'] = "High Risk"
-
-    st.subheader("Prediction Results")
-    st.dataframe(df.head(20))
-
-    st.subheader("Risk Distribution")
-    st.bar_chart(df['risk_group'].value_counts())
-
-
-
+ 
