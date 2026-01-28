@@ -7,8 +7,10 @@ Original file is located at
     https://colab.research.google.com/drive/1DhOmxAddXxxyOwDkWawbtfurk1KjGEcM
 """
 
+from gettext import install
 import pandas as pd
 import joblib
+import pip
 
 # Load dataset
 df = pd.read_csv('WA_Fn-UseC_-Telco-Customer-Churn.csv')
@@ -169,6 +171,8 @@ print(classification_report(y_test, log_preds))
 
 """#XGBoost Model"""
 
+pip.install('xgboost')
+
 from xgboost import XGBClassifier
 
 xgb_model = XGBClassifier(
@@ -200,13 +204,6 @@ importance.head(10)
 importance.head(15).plot(kind='barh')
 plt.title("Top Features Driving Churn")
 # plt.show()
-
-import shap
-
-# explainer = shap.Explainer(xgb_model)
-# shap_values = explainer(X_test)
-
-# shap.plots.beeswarm(shap_values)
 
 churn_probs = xgb_model.predict_proba(X_model)[:,1]
 df['churn_probability'] = churn_probs
